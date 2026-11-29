@@ -24,7 +24,6 @@ import uuid
 import warnings
 from functools import lru_cache
 from datetime import date, datetime, timedelta
-from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
@@ -34,7 +33,6 @@ from cryptography.fernet import Fernet, InvalidToken
 from PIL import Image, UnidentifiedImageError
 from core import (
     ApiError,
-    ClosingConnection,
     DB_PATH,
     MAX_BODY,
     SESSION_SECONDS,
@@ -66,7 +64,6 @@ ADMIN_WEB = ROOT / "admin"
 HOST = RUNTIME.host
 PORT = RUNTIME.port
 RATE_LIMITER = RateLimiter()
-SPORTS = {"BADMINTON", "TABLE_TENNIS"}
 LOST_TYPES = {"LOST", "FOUND"}
 LOST_STATUSES = {
     "LOST": {"SEARCHING", "FOUND"},
@@ -3478,7 +3475,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                 db.execute('UPDATE users SET phone_verified_at=? WHERE id=?', (created_at, user_id))
             phone_auth.save_consent(db, user_id, data)
             db.commit()
-            migrated = migrate_device_data(
+            migrate_device_data(
                 db, str(data.get("installationId", "")).strip() or None, user_id
             )
             identity = (

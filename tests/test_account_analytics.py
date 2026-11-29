@@ -1,7 +1,6 @@
 import hashlib
-import secrets
 import unittest
-from datetime import datetime, timedelta
+from datetime import datetime
 from unittest.mock import patch
 
 import core

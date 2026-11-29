@@ -1,6 +1,5 @@
 """One-time owner setup: isolated database and synthetic credentials only."""
 import concurrent.futures
-import json
 import secrets
 import unittest
 from types import SimpleNamespace

@@ -1,5 +1,4 @@
 """Both marketplace types exercise the actual HTTP handlers and durable SQLite state."""
-import json
 import base64
 import io
 import sqlite3
