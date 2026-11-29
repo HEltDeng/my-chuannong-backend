@@ -1,7 +1,5 @@
 import hashlib
-import secrets
 import unittest
-from unittest.mock import patch
 
 import server
 import student_presence as presence

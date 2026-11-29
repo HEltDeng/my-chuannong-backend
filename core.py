@@ -26,7 +26,6 @@ MAX_BODY = RUNTIME.max_body_bytes
 SESSION_SECONDS = 30 * 24 * 60 * 60
 MAX_PAGE_SIZE = 100
 MAX_PAGE_OFFSET = 10000
-TEST_DB_PREFIX = "TEST_"
 BUSINESS_TIMEZONE_NAME = "Asia/Shanghai"
 # Shanghai has no daylight-saving transition; a fixed UTC+8 offset keeps the
 # business-day contract dependency-free on Windows runtimes without tzdata.
@@ -81,14 +80,6 @@ def business_day_bounds_ms(day: date | None = None) -> tuple[int, int]:
     return int(start.timestamp() * 1000), int(end.timestamp() * 1000)
 
 
-def today_iso() -> str:
-    return business_today().isoformat()
-
-
-def day_start_ms() -> int:
-    return business_day_bounds_ms()[0]
-
-
 class ClosingConnection(sqlite3.Connection):
     def __exit__(self, exc_type, exc_value, traceback):
         try:
@@ -128,13 +119,6 @@ def required_text(data: dict[str, Any], key: str, maximum: int) -> str:
     value = str(data.get(key, "")).strip()
     if not value:
         raise ApiError(400, "VALIDATION_ERROR", f"{key} 不能为空")
-    if len(value) > maximum:
-        raise ApiError(400, "VALIDATION_ERROR", f"{key} 长度不能超过 {maximum} 个字符")
-    return value
-
-
-def optional_text(data: dict[str, Any], key: str, maximum: int) -> str:
-    value = str(data.get(key, "")).strip()
     if len(value) > maximum:
         raise ApiError(400, "VALIDATION_ERROR", f"{key} 长度不能超过 {maximum} 个字符")
     return value
