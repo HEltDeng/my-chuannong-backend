@@ -2078,6 +2078,14 @@ def require_admin_permission(user: sqlite3.Row, permission: str) -> None:
         raise ApiError(403, "ADMIN_PERMISSION_REQUIRED", "当前管理员没有此敏感操作权限")
 
 
+def can_manage_lost_found(user: sqlite3.Row) -> bool:
+    """Only the super admin and the lost-and-found operator may manage others' posts."""
+    if user["role"] != "ADMIN":
+        return False
+    permissions = admin_permissions(user)
+    return "*" in permissions or "LOST_MANAGE" in permissions
+
+
 def require_admin_path_access(user: sqlite3.Row, method: str, path: str) -> None:
     """Enforce module isolation before any admin route reads data."""
     if is_super_admin(user):
@@ -4284,7 +4292,7 @@ class ApiHandler(BaseHTTPRequestHandler):
             existing = db.execute("SELECT * FROM lost_found_posts WHERE id=?", (post_id,)).fetchone()
             if not existing:
                 raise ApiError(404, "POST_NOT_FOUND", "失物信息不存在")
-            if existing["owner_user_id"] != user["id"] and user["role"] != "ADMIN":
+            if existing["owner_user_id"] != user["id"] and not can_manage_lost_found(user):
                 raise ApiError(403, "FORBIDDEN", "只能修改自己的发布")
             values = self.validated_lost(data, existing)
             image_name = existing["image_name"]
@@ -4318,7 +4326,7 @@ class ApiHandler(BaseHTTPRequestHandler):
             post = db.execute("SELECT * FROM lost_found_posts WHERE id=?", (post_id,)).fetchone()
             if not post:
                 raise ApiError(404, "POST_NOT_FOUND", "失物信息不存在")
-            if post["owner_user_id"] != user["id"] and user["role"] != "ADMIN":
+            if post["owner_user_id"] != user["id"] and not can_manage_lost_found(user):
                 raise ApiError(403, "FORBIDDEN", "只能删除自己的发布")
             self.record_lost_deletion(
                 db, post, user["id"], "用户删除自己的失物信息"
